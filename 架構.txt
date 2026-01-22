@@ -1,0 +1,27 @@
+系統啟動
+  ↓
+lock_waiting_for_override = true（鍵盤隱藏）
+  ↓
+config_check_task 開始檢查
+  ↓
+  ├─→ SD卡未掛載 → 顯示鍵盤，lock_waiting_for_override = false
+  ├─→ config.txt不存在 → 顯示鍵盤，lock_waiting_for_override = false
+  ├─→ 密碼相同 → 顯示鍵盤，lock_waiting_for_override = false
+  └─→ 密碼不同 → 隱藏鍵盤，lock_waiting_for_override = true
+       ↓
+       警報播放（10秒）
+       ↓
+       更新密碼，顯示鍵盤，lock_waiting_for_override = false
+  ↓
+用戶輸入密碼（鍵盤可見，lock_waiting_for_override = false）
+  ↓
+按下ENTER
+  ↓
+檢查 lock_waiting_for_override（如果為true，直接返回）
+  ↓
+檢查鍵盤是否可見（如果隱藏，直接返回）
+  ↓
+驗證密碼
+  ↓
+  ├─→ 密碼正確 → 解鎖
+  └─→ 密碼錯誤 → 隱藏override提醒，移到最前層，顯示"Wrong Password"（紅色，可見）

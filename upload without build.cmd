@@ -1,0 +1,1 @@
+pio run -t nobuild -t upload
