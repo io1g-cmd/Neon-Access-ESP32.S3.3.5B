@@ -55,25 +55,50 @@ Write-Host ""
 Write-Host "Creating commit..." -ForegroundColor Yellow
 $commitMessage = "Update project files"
 git commit -m $commitMessage
-if ($LASTEXITCODE -eq 0) {
-    Write-Host "✓ Commit created" -ForegroundColor Green
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "⚠ No changes to commit or commit failed" -ForegroundColor Yellow
+    # Check if we have any commits
+    $hasCommits = git rev-parse --verify HEAD 2>$null
+    if (-not $hasCommits) {
+        Write-Host "No commits found! Creating initial commit..." -ForegroundColor Yellow
+        git commit -m "Initial commit" --allow-empty
+        if ($LASTEXITCODE -ne 0) {
+            Write-Host "✗ Failed to create commit. Exiting." -ForegroundColor Red
+            exit 1
+        }
+    }
 } else {
-    Write-Host "⚠ No changes to commit (or commit failed)" -ForegroundColor Yellow
+    Write-Host "✓ Commit created" -ForegroundColor Green
+}
+
+# Check current branch name
+$currentBranch = git branch --show-current 2>$null
+if ([string]::IsNullOrEmpty($currentBranch)) {
+    Write-Host "No branch found, creating main branch..." -ForegroundColor Yellow
+    git checkout -b main
+    $currentBranch = "main"
+} else {
+    Write-Host "Current branch: $currentBranch" -ForegroundColor Cyan
+    if ($currentBranch -ne $branch) {
+        Write-Host "Renaming branch to $branch..." -ForegroundColor Yellow
+        git branch -M $branch
+        $currentBranch = $branch
+    }
 }
 
 # Push to GitHub
 Write-Host ""
 Write-Host "Pushing to GitHub..." -ForegroundColor Yellow
 Write-Host "Repository: $repoUrl" -ForegroundColor Cyan
-Write-Host "Branch: $branch" -ForegroundColor Cyan
+Write-Host "Branch: $currentBranch" -ForegroundColor Cyan
 Write-Host ""
 
 # Try to push, if fails, set upstream
-git push -u origin $branch
+git push -u origin $currentBranch
 if ($LASTEXITCODE -ne 0) {
     Write-Host ""
-    Write-Host "⚠ Push failed. Trying to set upstream..." -ForegroundColor Yellow
-    git push --set-upstream origin $branch --force
+    Write-Host "⚠ Push failed. Trying with force..." -ForegroundColor Yellow
+    git push --set-upstream origin $currentBranch --force
 }
 
 if ($LASTEXITCODE -eq 0) {
