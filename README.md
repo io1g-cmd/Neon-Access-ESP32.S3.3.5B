@@ -94,5 +94,9 @@ Neon-Access/
 
 ## License
 
-[Add your license here]
+This software may be used by anyone for any purpose, but the following restrictions must be observed:
+
+The source of this software's concepts must not be distorted;
+
+You must not claim that you wrote the original software
 
