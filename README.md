@@ -94,6 +94,8 @@ Neon-Access/
 
 ## License
 
+No Claude
+
 This software may be used by anyone for any purpose, but the following restrictions must be observed:
 
 The source of this software's concepts must not be distorted;
